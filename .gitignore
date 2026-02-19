@@ -1,0 +1,41 @@
+# Evernote token and queue (personal data)
+.evernote-token.json
+.evernote-queue.json
+
+# Legacy scripts (personal reports, not part of the MCP server)
+legacy/
+
+# MCP client config (personal paths)
+.mcp.json
+
+# Claude Code local settings
+.claude/
+CLAUDE.md
+
+# Browser automation cache
+browser_data/
+
+# Logs
+logs/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Environment
+.env
+.env.*
+
+# IDE
+*.code-workspace
+.vscode/
+.idea/

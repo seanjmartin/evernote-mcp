@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.backends._legacy:_Backend"
+
+[project]
+name = "evernote-mcp"
+version = "1.0.0"
+description = "Evernote MCP server for AI-assisted Evernote operations"
+requires-python = ">=3.12"
+dependencies = [
+    "evernote3",
+    "oauth2",
+    "mcp",
+    "fastmcp",
+    "markdownify",
+    "markdown-it-py",
+    "beautifulsoup4",
+    "lxml",
+    "cryptography",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-mock>=3.14",
+    "pytest-cov>=5.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "unit: Unit tests with mocked dependencies",
+    "integration: Integration tests requiring real Evernote API",
+]
+addopts = "--strict-markers -v --tb=short"
+
+[tool.coverage.run]
+source = ["src"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
+exclude_lines = [
+    "if __name__",
+    "def main",
+    "pragma: no cover",
+]
