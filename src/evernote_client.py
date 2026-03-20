@@ -104,7 +104,8 @@ class RTEConflictError(Exception):
         self.guid = guid
         super().__init__(
             "This note is currently open in an Evernote client (Real-Time Editing active). "
-            "Close the note in Evernote and try again."
+            "Navigate away from the open note before closing Evernote, then try again. "
+            "Note: Evernote holds a lock on the last viewed note even after the app is closed."
         )
 
 
@@ -836,7 +837,14 @@ class EvernoteAPI:
         if notebook_guid:
             note.notebookGuid = notebook_guid
         if resources is not None:
-            note.resources = resources
+            # Merge: preserve existing resources, add/replace new ones by hash
+            existing = note.resources or []
+            new_hashes = {r.data.bodyHash for r in resources
+                          if r.data and r.data.bodyHash}
+            kept = [r for r in existing
+                    if not (r.data and r.data.bodyHash
+                            and r.data.bodyHash in new_hashes)]
+            note.resources = kept + resources
 
         # NoteAttributes
         if not note.attributes:

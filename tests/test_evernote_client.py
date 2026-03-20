@@ -498,6 +498,79 @@ class TestUpdateNote:
         assert updated_arg.title == "New Title"
         assert updated_arg.content == "<en-note><p>New</p></en-note>"
 
+    def test_update_note_merges_resources(self, evernote_api, mock_note_store):
+        """update_note preserves existing resources when adding new ones."""
+        _populate_notebook_cache(evernote_api, mock_note_store)
+
+        # Existing note has one resource
+        existing_resource = MagicMock()
+        existing_resource.data = MagicMock()
+        existing_resource.data.bodyHash = b'\x01' * 16
+
+        existing = _make_note(
+            "note-1", "Title",
+            notebook_guid="nb-1",
+            resources=[existing_resource],
+        )
+        existing.attributes = None
+
+        # New resource being added
+        new_resource = MagicMock()
+        new_resource.data = MagicMock()
+        new_resource.data.bodyHash = b'\x02' * 16
+
+        updated_note = _make_note("note-1", "Title", notebook_guid="nb-1")
+        mock_note_store.getNote.return_value = existing
+        mock_note_store.updateNote.return_value = updated_note
+
+        evernote_api.update_note(
+            guid="note-1",
+            content_enml="<en-note><p>Updated</p></en-note>",
+            resources=[new_resource],
+        )
+
+        note_arg = mock_note_store.updateNote.call_args[0][0]
+        # Both existing and new resources should be present
+        assert len(note_arg.resources) == 2
+        assert existing_resource in note_arg.resources
+        assert new_resource in note_arg.resources
+
+    def test_update_note_replaces_resource_with_same_hash(self, evernote_api, mock_note_store):
+        """update_note replaces an existing resource if new one has the same hash."""
+        _populate_notebook_cache(evernote_api, mock_note_store)
+
+        same_hash = b'\xaa' * 16
+
+        existing_resource = MagicMock()
+        existing_resource.data = MagicMock()
+        existing_resource.data.bodyHash = same_hash
+
+        existing = _make_note(
+            "note-1", "Title",
+            notebook_guid="nb-1",
+            resources=[existing_resource],
+        )
+        existing.attributes = None
+
+        new_resource = MagicMock()
+        new_resource.data = MagicMock()
+        new_resource.data.bodyHash = same_hash
+
+        updated_note = _make_note("note-1", "Title", notebook_guid="nb-1")
+        mock_note_store.getNote.return_value = existing
+        mock_note_store.updateNote.return_value = updated_note
+
+        evernote_api.update_note(
+            guid="note-1",
+            content_enml="<en-note><p>Updated</p></en-note>",
+            resources=[new_resource],
+        )
+
+        note_arg = mock_note_store.updateNote.call_args[0][0]
+        # Only the new resource (same hash replaces old)
+        assert len(note_arg.resources) == 1
+        assert note_arg.resources[0] is new_resource
+
 
 @pytest.mark.unit
 class TestUpdateNoteMetadata:
